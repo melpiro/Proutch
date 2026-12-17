@@ -6,12 +6,12 @@
      {
       "x": -1,
       "y": -1,
-      "type": 1
+      "type": 2
      },
      {
       "x": 0,
       "y": -1,
-      "type": 1
+      "type": 2
      },
      {
       "x": 0,
@@ -31,7 +31,7 @@
      {
       "x": 1,
       "y": 0,
-      "type": 1
+      "type": 2
      },
      {
       "x": 2,
@@ -116,7 +116,7 @@
      {
       "x": -2,
       "y": -1,
-      "type": 1
+      "type": 2
      },
      {
       "x": -2,
@@ -286,17 +286,17 @@
      {
       "x": -1,
       "y": 0,
-      "type": 1
+      "type": 2
      },
      {
       "x": 0,
       "y": 0,
-      "type": 1
+      "type": 2
      },
      {
       "x": -2,
       "y": 0,
-      "type": 1
+      "type": 2
      },
      {
       "x": -2,
@@ -311,7 +311,7 @@
      {
       "x": 1,
       "y": -1,
-      "type": 1
+      "type": 2
      },
      {
       "x": 3,
@@ -402,7 +402,7 @@
       "y": -1,
       "type": 5,
       "content": {
-        "type": 1
+       "type": 1
       }
      },
      {
@@ -418,13 +418,13 @@
   {
    "x": -2.0,
    "y": 1.0,
-   "direction": 2
+   "direction": 64
   }
  ],
  "stars": [
   {
    "completed": true,
-   "label": "Niveau termin\u00e9"
+   "label": "Bêche trouvée"
   },
   {
    "completed": true,
@@ -433,13 +433,20 @@
   },
   {
    "completed": true,
-   "max_actions": 6,
-   "label": "En moins de 6 actions"
+   "tile_status": [
+    {
+     "x": 6,
+     "y": -1,
+     "tile_type": 5,
+     "opened": false
+    }
+   ],
+   "label": "Coffre fermé"
   }
  ],
  "win_target": {
-  "x": -2.0,
-  "y": 2.0,
-  "activated": false
+  "x": 6.0,
+  "y": -1.0,
+  "opened": true
  }
 }

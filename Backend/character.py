@@ -1,6 +1,5 @@
 
 from Backend.directions import N, E, S, W
-
 class Character:
     def __init__(self, x, y, d=S):
         self.x = x
@@ -10,6 +9,9 @@ class Character:
         self.direction = d
 
         self.bump = False
+
+    def face(self, d):
+        self.direction = d
 
     def move(self, dx, dy):
         if dx == 0 and dy == 0:

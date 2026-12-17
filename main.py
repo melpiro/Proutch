@@ -1,13 +1,14 @@
 from bot import *
 import numpy as np
 
-bot.exercise("level1")
+bot.exercise("level2")
 
-bot.left()
-for i in range(3):
-    bot.up()
-for i in range(1):
-    bot.left()
+for i in range(2):
+    bot.down()
+
+for i in range(7):
+    bot.right()
+
 bot.open()
-
-bot.run(4)
+bot.close()
+bot.run(2)

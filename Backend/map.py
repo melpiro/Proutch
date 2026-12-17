@@ -1,5 +1,5 @@
 
-from Backend import Item
+from Backend.item import Item
 from Backend.stats import Statistics
 from Backend.updates import Update
 from Backend.tile_type import TILE_TYPE
@@ -29,9 +29,11 @@ class Tile:
         self.x = x
         self.y = y
         self.activation_condition = None
-        self.content: Item = None
         self.active = False
-        self.message = ""
+        self.opened = False
+        self.message = None
+        self.content: Item = None
+        self.has_been_opened = False  # Track if the tile has been opened at least once
 
     @staticmethod
     def from_json(json_object):
@@ -45,6 +47,8 @@ class Tile:
             tile.activation_condition = ActivationCondition.from_json(json_object["activation_condition"])
         if "active" in json_object:
             tile.active = json_object["active"]
+        if "opened" in json_object:
+            tile.opened = json_object["opened"]
         if "message" in json_object:
             tile.message = json_object["message"]
         if "content" in json_object:
@@ -62,6 +66,8 @@ class Tile:
             data["activation_condition"] = self.activation_condition.to_json()
         if self.active:
             data["active"] = self.active
+        if self.opened:
+            data["opened"] = self.opened
         if self.message:
             data["message"] = self.message
         if self.content:
@@ -92,19 +98,33 @@ class Tile:
 
     def open(self):
         if self.active:
-            self.deactivate()
-        return True
+            self.opened = True
+            return self.deactivate()
+
+        if not self.opened:
+            self.opened = True
+            return True
+        return False
 
     def close(self):
-        return True
+        if self.opened:
+            self.has_been_opened = True
+            self.opened = False
+            return True
+        return False
 
     def is_active(self):
         return self.active
 
+    def get_content(self):
+        if self.has_been_opened:
+            return None
+        return self.content
+
 
 class Layer:
     def __init__(self):
-        self.tiles = dict()
+        self.tiles: dict[tuple[int, int], Tile] = {}
 
     def add(self, x, y, type):
         self.tiles[(x, y)] = Tile(type, x, y)
@@ -132,7 +152,7 @@ class Layer:
 
 class Map:
     def __init__(self):
-        self.layers = {
+        self.layers: dict[str, Layer] = {
             "Floor": Layer(),
             "Obstacles": Layer()
         }
@@ -169,6 +189,15 @@ class Map:
                         activated=True
                     ))
         return updated_elements
+
+    def get_all_items(self) -> list[Item]:
+        """Get all items present in the map."""
+        items = []
+        for layer in self.layers.values():
+            for tile in layer.tiles.values():
+                if tile.content is not None:
+                    items.append(tile.content)
+        return items
 
 
     # --------------------------------------------------------

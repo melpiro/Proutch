@@ -3,3 +3,5 @@ _resources/_**
 *.png~*
 
 __pycache__/
+
+scores.json

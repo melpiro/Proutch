@@ -1,5 +1,6 @@
 import json
 import time
+from turtle import update
 
 import pyglet
 from pyglet.window import mouse
@@ -9,6 +10,7 @@ from Backend.game import Game as Backend
 from Backend.tile_type import TILE_TYPE
 from Backend.updates import Update
 from Frontend.character.characters import Characters
+from Frontend.character.item import ItemManager
 from Frontend.dialog.starsScreen import StarsScreen
 from Frontend.inventory.inventory import INV_MODE, Inventory
 from Frontend.map import Map
@@ -63,9 +65,11 @@ class Game:
         self.characters = Characters(backend.characters)
         self.dialogue_box = Dialog()
         self.end_screen = StarsScreen()
+        self.item_manager = ItemManager()
 
         self.file = None
         if file is not None:
+            self.file = file
             try:
                 self.load(FOLDER + file)
             except FileNotFoundError:
@@ -76,7 +80,7 @@ class Game:
         self.characters.init(self.view)
         self.dialogue_box.init(self.view)
         self.end_screen.init(self.view)
-
+        self.item_manager.init(self.backend.map)
 
         self.dialogue_text = None
         self.dialogue_opened = False
@@ -91,6 +95,7 @@ class Game:
 
     def on_close(self):
         self.running = False
+        self.dialogue_opened = False
         pyglet.clock.unschedule(self.update)
         pyglet.app.exit()
         if (self.edit_mode):
@@ -250,19 +255,27 @@ class Game:
         self.map.update_fullscreen_zoom(self.view)
         self.inventory.update_position(self.view)
 
-    def updated_elements(self, updated_elements):
-        """/!\ called from backend thread !!!"""
-        self.map.updated_elements(updated_elements.get("map", []))
-        if ("end" in updated_elements):
-            self.game_end_data = updated_elements.get("end", None)
-
     def open_dialogue(self, text:str):
-        """/!\ called from backend thread !!!"""
+        """[!] called from backend thread !!!"""
         self.dialogue_text = text
         self.dialogue_opened = True
 
     def dialogue_is_open(self):
         return self.dialogue_opened
+
+    def anime_content(self, i, item):
+        """[!] called from backend thread !!!"""
+        self.characters.anime_content(i, self.item_manager.get_item(item))
+
+    def anime_content_running(self):
+        """[!] called from backend thread !!!"""
+        return self.characters.anime_content_running()
+
+    def updated_elements(self, updated_elements):
+        """[!] called from backend thread !!!"""
+        self.map.updated_elements(updated_elements.get("map", []))
+        if ("end" in updated_elements):
+            self.game_end_data = updated_elements.get("end", None)
 
     def update(self, dt: float):
         if (self.first_run):
@@ -304,6 +317,7 @@ class Game:
         self.inventory.render(window=self.window)
         self.dialogue_box.render(window=self.window)
         self.end_screen.render(window=self.window)
+        self.item_manager.render(window=self.window)
 
     def set_moves_per_second(self, moves_per_second):
         self.moves_per_second = moves_per_second
@@ -321,14 +335,20 @@ class Game:
             os.makedirs(FOLDER)
 
         self.file = path
-        self.backend.load(path)
+        backend_loaded = self.backend.load(path)
         self.map.update_backend(self.backend.map)
         self.characters.update_backend(self.backend.characters)
+        self.item_manager.init(self.backend.map)
         self.match_view_to_map()
+        return backend_loaded
 
 
-    def save(self, path:str=".last.json"):
-        self.backend.save(FOLDER + path)
+    def save(self, path:str=None):
+        if path is None:
+            path = self.file
+        else:
+            path = FOLDER + path
+        self.backend.save(path)
 
 
     # --------------------------------------------------------

@@ -21,6 +21,7 @@ class Update:
         self.stars = stars # no need to save
         self.completed = completed # no need to save
         self.dialogue_message = None # no need to save no need to print
+        self.content = None # no need to save no need to print
 
     def __repr__(self):
         return (
@@ -30,7 +31,8 @@ class Update:
             (f"""activated: {self.activated} """ if self.activated is not None else "") +
             (f"""opened: {self.opened} """ if self.opened is not None else "") +
             (f"""stars: {self.stars} """ if self.stars is not None else "") +
-            (f"""completed: {self.completed} """ if self.completed is not None else "")
+            (f"""completed: {self.completed} """ if self.completed is not None else "") +
+            (f"""content: {self.content} """ if self.content is not None else "")
         )
 
     @staticmethod

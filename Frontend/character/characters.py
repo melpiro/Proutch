@@ -4,6 +4,7 @@
 import pyglet
 
 
+from Backend import item
 from Backend.character import Character as BackendCharacter
 from Backend.directions import N, E, S, W
 from Frontend.character.config import *
@@ -11,7 +12,7 @@ from Frontend.map.config import TILE_SIZE
 from Frontend.utils.utils import make_gl_nearest
 import time
 from enum import IntEnum, auto
-
+from Frontend.character.item import Item
 
 TEXTURE_SIZE = 48
 ANIMATION_LENGTH = 8
@@ -33,6 +34,7 @@ class ANIMATION_TYPE(IntEnum):
     STAY = auto()
     RUN = auto()
     BUMP = auto()
+    CONTENT = auto()
 
 
 class Character:
@@ -54,13 +56,18 @@ class Character:
 
         # animation params
         self.animation_type = ANIMATION_TYPE.STAY
+        self.anime_start = time.time()
         self.action_percentage = 1.0 # 1 is action animation complete fully, 0 is at the start of the tile
         self.moves_per_second = 1.0
+
+        self.anime_content_data:Item = None
+        self.anime_content_is_running = False
 
 
     def update_position(self):
         # self.sprite.x = self.backend.x * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[0]
         # self.sprite.y = self.backend.y * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[1]
+        self.anime_start = time.time()
         self.action_percentage = 0.0
         if (self.backend.bump):
             self.animation_type = ANIMATION_TYPE.BUMP
@@ -73,11 +80,27 @@ class Character:
             self.sprite.y = self.backend.y * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[1]
 
     def _update_anim_precentage(self, dt: float):
-        self.action_percentage += self.moves_per_second * dt
+        self.action_percentage = (time.time() - self.anime_start) * self.moves_per_second
+
         if self.action_percentage > 1.0:
             self.action_percentage = 1.0
             self.animation_type = ANIMATION_TYPE.STAY
-            self.animation_type = ANIMATION_TYPE.STAY
+            return True
+        return False
+
+    def anime_content(self, item:Item):
+        """[!] called from backend thread !!!"""
+        self.anime_content_data = item
+        self.anime_content_data.hide(False)
+        self.anime_content_data.set_scale(0)
+        self.anime_content_data.set_position(self.sprite.x, self.sprite.y + item.texture.height)
+        self.anime_content_is_running = True
+        self.anime_start = time.time()
+        self.animation_type = ANIMATION_TYPE.CONTENT
+
+    def anime_content_running(self):
+        """[!] called from backend thread !!!"""
+        return self.anime_content_is_running
 
 
     def update(self, dt: float):
@@ -111,6 +134,20 @@ class Character:
 
             anime_frame = int((time.time() * RUN_ANIMATION_SPEED * self.moves_per_second) % ANIMATION_LENGTH)
             tex_i = RUN_TEXTURE_INDEX.get(self.backend.direction, S) * ANIMATION_LENGTH + anime_frame
+
+        elif self.animation_type == ANIMATION_TYPE.CONTENT:
+            if self._update_anim_precentage(dt):
+                self.anime_start = time.time()
+                self.anime_content_is_running = False
+                self.anime_content_data.hide(True)
+                self.anime_content_data = None
+            else:
+                t = min(self.action_percentage * 8.0, 1.0)
+                self.anime_content_data.set_scale(t*1.5)
+                self.anime_content_data.set_position(self.sprite.x, self.sprite.y + self.anime_content_data.texture.height * t)
+            frame = 5 # frame 5 is hands up
+            tex_i = RUN_TEXTURE_INDEX.get(S, S) * ANIMATION_LENGTH + frame
+
         else:
             STAY_ANIMATION_SPEED = 8  # frames per second
             anime_frame = int((time.time() * STAY_ANIMATION_SPEED) % ANIMATION_LENGTH)
@@ -165,3 +202,15 @@ class Characters:
     def render(self):
         for character in self.characters:
             character.render()
+
+    def anime_content(self, i, item:Item):
+        """[!] called from backend thread !!!"""
+        if i < len(self.characters):
+            self.characters[i].anime_content(item)
+
+    def anime_content_running(self):
+        """[!] called from backend thread !!!"""
+        for character in self.characters:
+            if character.anime_content_running():
+                return True
+        return False
