@@ -112,7 +112,7 @@ class StarsScreen:
                 anchor_y="center",
                 multiline=True,
                 color=(66, 30, 2, 255),
-                width=self.texture_width / self.objectives_scale - self.STAR_SIZE - 5 * self.padding
+                width=self.texture_width / self.objectives_scale - self.STAR_SIZE - 7 * self.padding
             )
 
         self.background_bullet = pyglet.shapes.Rectangle(

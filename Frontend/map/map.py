@@ -503,6 +503,7 @@ class Map:
                 TILE_TYPE.GRASS: Layer(TILE_TYPE.GRASS, self.backend.layers["Floor"]),
                 TILE_TYPE.BRIDGE: Layer(TILE_TYPE.BRIDGE, self.backend.layers["Floor"]),
                 TILE_TYPE.DIRT: Layer(TILE_TYPE.DIRT, self.backend.layers["Floor"], shift=(0, 3)),
+                TILE_TYPE.FARMLAND: Layer(TILE_TYPE.FARMLAND, self.backend.layers["Floor"], shift=(0, 3)),
                 TILE_TYPE.PATH: Layer(TILE_TYPE.PATH, self.backend.layers["Floor"], shift=(0, 3)),
             },
             "Obstacles":{

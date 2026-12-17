@@ -57,6 +57,8 @@ class Game():
             json.dump(js, file, indent=1, ensure_ascii=False)
 
     def load(self, path:str):
+
+        self.level_name = ".".join(path.split("/")[-1].split(".")[:-1])
         try:
             with open(path, "r") as file:
                 try:
@@ -66,10 +68,9 @@ class Game():
                     print(f"Error decoding file {self.level_name}.json.")
                     return False
         except FileNotFoundError:
-            print(f"Exercise file {self.level_name}.json not found.")
+            print(f"Exercise {self.level_name} not found.")
             return False
 
-        self.level_name = ".".join(path.split("/")[-1].split(".")[:-1])
         if (self.score_saver.save_score(self.level_name, 0)):
             self.score_saver.save()
 
@@ -206,6 +207,21 @@ class Game():
         updates = []
         if tile and tile.type.is_openable() and tile.close():
             updates.append(Update(x=x, y=y, tile_type=tile.type, opened=False))
+        else:
+            self.stats.total_failed_interactions += 1
+
+        self.stats.total_actions += 1
+
+        return self.update({"map":updates})
+
+    def dig(self, i:int=0):
+        x, y = self.characters[i].face_tile()
+        tile = self.map.get_tile("Obstacles", x, y)
+
+        updates = []
+        if tile and tile.type == TILE_TYPE.DIRT:
+            if (tile.dig()):
+                updates.append(Update(x=x, y=y, tile_type=tile.type))
         else:
             self.stats.total_failed_interactions += 1
 

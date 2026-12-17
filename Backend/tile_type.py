@@ -10,6 +10,7 @@ class TILE_TYPE(IntEnum):
     MAILBOX = 4
     CHEST = 5
     HOUSE = 6
+    FARMLAND = 8
 
 
     def to_string(tile_type):
@@ -29,6 +30,8 @@ class TILE_TYPE(IntEnum):
             return "Chest"
         if tile_type == TILE_TYPE.HOUSE:
             return "House"
+        if tile_type == TILE_TYPE.FARMLAND:
+            return "Farmland"
         raise ValueError(f"Unknown tile type: {tile_type}")
 
     def get_layer(tile_type):
@@ -41,6 +44,8 @@ class TILE_TYPE(IntEnum):
         if tile_type == TILE_TYPE.BRIDGE:
             return "Floor"
         if tile_type == TILE_TYPE.PATH:
+            return "Floor"
+        if tile_type == TILE_TYPE.FARMLAND:
             return "Floor"
         if tile_type == TILE_TYPE.MAILBOX:
             return "Obstacles"

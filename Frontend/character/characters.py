@@ -30,10 +30,34 @@ RUN_TEXTURE_INDEX = {
     W: 0+3*4
 }
 
+
+class ACTION_TYPE(IntEnum):
+    NONE = auto()
+    DIG = auto()
+    WATER = auto()
+
+ACTION_TEXTURE_INDEX = {
+    ACTION_TYPE.DIG: {
+        N: 2+2*4,
+        E: 1+2*4,
+        S: 3+2*4,
+        W: 0+2*4
+    },
+    ACTION_TYPE.WATER: {
+        N: 2+0*4,
+        E: 1+0*4,
+        S: 3+0*4,
+        W: 0+0*4
+    }
+}
+
+
+
 class ANIMATION_TYPE(IntEnum):
     STAY = auto()
     RUN = auto()
     BUMP = auto()
+    ACTION = auto()
     CONTENT = auto()
 
 
@@ -56,6 +80,7 @@ class Character:
 
         # animation params
         self.animation_type = ANIMATION_TYPE.STAY
+        self.action_type = ACTION_TYPE.NONE
         self.anime_start = time.time()
         self.action_percentage = 1.0 # 1 is action animation complete fully, 0 is at the start of the tile
         self.moves_per_second = 1.0
@@ -78,6 +103,14 @@ class Character:
             self.action_percentage = 1.0
             self.sprite.x = self.backend.x * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[0]
             self.sprite.y = self.backend.y * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[1]
+
+    def action(self, action_type:ACTION_TYPE):
+        self.anime_start = time.time()
+        self.action_percentage = 0.0
+        self.animation_type = ANIMATION_TYPE.ACTION
+        self.action_type = action_type
+
+
 
     def _update_anim_precentage(self, dt: float):
         self.action_percentage = (time.time() - self.anime_start) * self.moves_per_second
@@ -106,7 +139,7 @@ class Character:
     def update(self, dt: float):
 
         if self.animation_type == ANIMATION_TYPE.RUN:
-            RUN_ANIMATION_SPEED = 10  # frames per second
+            ANIMATION_SPEED = 10  # frames per second
             self._update_anim_precentage(dt)
 
             # Calculate the position based on the action percentage
@@ -115,12 +148,12 @@ class Character:
             self.sprite.x = (self.backend.last_x + dx * self.action_percentage) * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[0]
             self.sprite.y = (self.backend.last_y + dy * self.action_percentage) * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[1]
 
-            anime_frame = int((time.time() * RUN_ANIMATION_SPEED * self.moves_per_second) % ANIMATION_LENGTH)
+            anime_frame = int((time.time() * ANIMATION_SPEED * self.moves_per_second) % ANIMATION_LENGTH)
             tex_i = RUN_TEXTURE_INDEX.get(self.backend.direction, S) * ANIMATION_LENGTH + anime_frame
 
 
         elif self.animation_type == ANIMATION_TYPE.BUMP:
-            RUN_ANIMATION_SPEED = 10  # frames per second
+            ANIMATION_SPEED = 10  # frames per second
             self._update_anim_precentage(dt)
             if (self.action_percentage >= 0.33):
                 self.action_percentage = 0
@@ -132,9 +165,13 @@ class Character:
             self.sprite.x = (self.backend.last_x + dx * self.action_percentage) * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[0]
             self.sprite.y = (self.backend.last_y + dy * self.action_percentage) * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[1]
 
-            anime_frame = int((time.time() * RUN_ANIMATION_SPEED * self.moves_per_second) % ANIMATION_LENGTH)
+            anime_frame = int((time.time() * ANIMATION_SPEED * self.moves_per_second) % ANIMATION_LENGTH)
             tex_i = RUN_TEXTURE_INDEX.get(self.backend.direction, S) * ANIMATION_LENGTH + anime_frame
-
+        elif self.animation_type == ANIMATION_TYPE.ACTION:
+            self._update_anim_precentage(dt)
+            anime_frame = int(self.action_percentage * (ANIMATION_LENGTH - 1))
+            texture_index = ACTION_TEXTURE_INDEX.get(self.action_type, {})
+            tex_i = texture_index.get(self.backend.direction, S) * ANIMATION_LENGTH + anime_frame
         elif self.animation_type == ANIMATION_TYPE.CONTENT:
             if self._update_anim_precentage(dt):
                 self.anime_start = time.time()

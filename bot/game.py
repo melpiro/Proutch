@@ -6,6 +6,7 @@ from enum import IntEnum, auto
 
 from Backend.game import Game
 from Backend.updates import Update
+from Frontend.character.characters import ACTION_TYPE
 from Frontend.game import Game as FrontendGame
 from functools import wraps
 
@@ -16,6 +17,7 @@ class POOL_TYPE(IntEnum):
     NONE = auto(),
     MOVE = auto()
     INTERACT = auto()
+    ACTION_DIG = auto()
     PRINT = auto()
 
 class Pool:
@@ -45,6 +47,8 @@ class Pool:
 
             if action_type == POOL_TYPE.MOVE:
                 interface.update_character()
+            elif action_type == POOL_TYPE.ACTION_DIG:
+                interface.action_character(ACTION_TYPE.DIG)
             interface.updated_elements(updated_elements)
 
             self.sleep(sleep_delay)
@@ -150,6 +154,10 @@ class Bot:
     @loaded_successfully
     def close(self):
         self.pool.add(game.close, POOL_TYPE.INTERACT)
+
+    @loaded_successfully
+    def dig(self):
+        self.pool.add(game.dig, POOL_TYPE.ACTION_DIG)
 
     @loaded_successfully
     def run(self, moves_per_second=2):

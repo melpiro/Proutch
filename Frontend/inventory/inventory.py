@@ -48,6 +48,7 @@ class Inventory:
             Item(TILE_TYPE.COLIDER, (0, 0, 16, 16), InventoryMode(INV_MODE.TILE)),
             Item(TILE_TYPE.GRASS, (16*3, 16*3, 16, 16), InventoryMode(INV_MODE.TILE)),
             Item(TILE_TYPE.DIRT, (16*3, 16*3, 16, 16), InventoryMode(INV_MODE.TILE)),
+            Item(TILE_TYPE.FARMLAND, (0, 0, 16, 16), InventoryMode(INV_MODE.TILE)),
             Item(TILE_TYPE.BRIDGE, (16*3, 16*2, 16, 16), InventoryMode(INV_MODE.TILE)),
             Item(TILE_TYPE.PATH, (0, 16*2, 16, 16), InventoryMode(INV_MODE.TILE)),
             Item("./_resources/Character/Basic.png", (0+16, 48*3+16, 16, 16), InventoryMode(INV_MODE.CHARACTER)),

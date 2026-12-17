@@ -207,6 +207,8 @@ class Game:
 
     def update_character(self, i=0):
         self.characters.characters[i].update_position()
+    def action_character(self, action_type, i=0):
+        self.characters.characters[i].action(action_type)
 
 
 

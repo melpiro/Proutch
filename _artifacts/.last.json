@@ -6,12 +6,12 @@
      {
       "x": -1,
       "y": -1,
-      "type": 2
+      "type": 8
      },
      {
       "x": 0,
       "y": -1,
-      "type": 2
+      "type": 8
      },
      {
       "x": 0,
@@ -31,7 +31,7 @@
      {
       "x": 1,
       "y": 0,
-      "type": 2
+      "type": 8
      },
      {
       "x": 2,
@@ -116,7 +116,7 @@
      {
       "x": -2,
       "y": -1,
-      "type": 2
+      "type": 8
      },
      {
       "x": -2,
@@ -286,17 +286,17 @@
      {
       "x": -1,
       "y": 0,
-      "type": 2
+      "type": 8
      },
      {
       "x": 0,
       "y": 0,
-      "type": 2
+      "type": 8
      },
      {
       "x": -2,
       "y": 0,
-      "type": 2
+      "type": 8
      },
      {
       "x": -2,
@@ -311,7 +311,7 @@
      {
       "x": 1,
       "y": -1,
-      "type": 2
+      "type": 8
      },
      {
       "x": 3,
@@ -424,12 +424,12 @@
  "stars": [
   {
    "completed": true,
-   "label": "Bêche trouvée"
+   "label": "Terrain labouré"
   },
   {
    "completed": true,
    "max_bumps": 0,
-   "label": "Sans collision"
+   "label": "Sans dépasser"
   },
   {
    "completed": true,
@@ -441,7 +441,7 @@
      "opened": false
     }
    ],
-   "label": "Coffre fermé"
+   "label": "Sans marcher dans le potager"
   }
  ],
  "win_target": {
