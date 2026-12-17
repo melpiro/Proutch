@@ -1,0 +1,5 @@
+_resources/_**
+
+*.png~*
+
+__pycache__/
