@@ -34,6 +34,13 @@ class Tile:
         self.message = None
         self.content: Item = None
         self.has_been_opened = False  # Track if the tile has been opened at least once
+        self.walked = False # Track if the tile has been walked on at least once
+
+    def dig(self):
+        if self.type == TILE_TYPE.DIRT or self.type == TILE_TYPE.GRASS or self.type == TILE_TYPE.FARMLAND:
+            self.type = TILE_TYPE.FARMLAND
+            return True
+        return False
 
     @staticmethod
     def from_json(json_object):
@@ -169,6 +176,11 @@ class Map:
     def remove_tile(self, layer_name, x, y):
         if layer_name in self.layers:
             self.layers[layer_name].remove(x, y)
+
+    def set_tile_walked(self, x, y, walked=True):
+        tile = self.get_tile("Floor", x, y)
+        if tile:
+            tile.walked = walked
 
     def collides(self, x, y):
         """Check if the position (x, y) collides with any tile in the map."""

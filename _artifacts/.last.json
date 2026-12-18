@@ -6,12 +6,12 @@
      {
       "x": -1,
       "y": -1,
-      "type": 8
+      "type": 2
      },
      {
       "x": 0,
       "y": -1,
-      "type": 8
+      "type": 2
      },
      {
       "x": 0,
@@ -31,7 +31,7 @@
      {
       "x": 1,
       "y": 0,
-      "type": 8
+      "type": 2
      },
      {
       "x": 2,
@@ -116,7 +116,7 @@
      {
       "x": -2,
       "y": -1,
-      "type": 8
+      "type": 2
      },
      {
       "x": -2,
@@ -286,17 +286,17 @@
      {
       "x": -1,
       "y": 0,
-      "type": 8
+      "type": 2
      },
      {
       "x": 0,
       "y": 0,
-      "type": 8
+      "type": 2
      },
      {
       "x": -2,
       "y": 0,
-      "type": 8
+      "type": 2
      },
      {
       "x": -2,
@@ -311,7 +311,7 @@
      {
       "x": 1,
       "y": -1,
-      "type": 8
+      "type": 2
      },
      {
       "x": 3,
@@ -428,25 +428,99 @@
   },
   {
    "completed": true,
-   "max_bumps": 0,
+   "max_dig": 8,
+   "max_failed_dig": 0,
    "label": "Sans dépasser"
   },
   {
    "completed": true,
    "tile_status": [
-    {
-     "x": 6,
-     "y": -1,
-     "tile_type": 5,
-     "opened": false
-    }
+        {
+            "x": -2,
+            "y": -1,
+            "walked": false
+        },
+        {
+            "x": -1,
+            "y": -1,
+            "walked": false
+        },
+        {
+            "x": 0,
+            "y": -1,
+            "walked": false
+        },
+        {
+            "x": 1,
+            "y": -1,
+            "walked": false
+        },
+        {
+            "x": -2,
+            "y": 0,
+            "walked": false
+        },
+        {
+            "x": -1,
+            "y": 0,
+            "walked": false
+        },
+        {
+            "x": 0,
+            "y": 0,
+            "walked": false
+        },
+        {
+            "x": 1,
+            "y": 0,
+            "walked": false
+        }
    ],
    "label": "Sans marcher dans le potager"
   }
  ],
  "win_target": {
-  "x": 6.0,
-  "y": -1.0,
-  "opened": true
+    "tile_status": [
+        {
+            "x": -2,
+            "y": -1,
+            "tile_type": 8
+        },
+        {
+            "x": -1,
+            "y": -1,
+            "tile_type": 8
+        },
+        {
+            "x": 0,
+            "y": -1,
+            "tile_type": 8
+        },
+        {
+            "x": 1,
+            "y": -1,
+            "tile_type": 8
+        },
+        {
+            "x": -2,
+            "y": 0,
+            "tile_type": 8
+        },
+        {
+            "x": -1,
+            "y": 0,
+            "tile_type": 8
+        },
+        {
+            "x": 0,
+            "y": 0,
+            "tile_type": 8
+        },
+        {
+            "x": 1,
+            "y": 0,
+            "tile_type": 8
+        }
+    ]
  }
 }

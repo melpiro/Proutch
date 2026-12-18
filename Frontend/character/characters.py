@@ -62,7 +62,7 @@ class ANIMATION_TYPE(IntEnum):
 
 
 class Character:
-    SHIFT = (0, 9)
+    SHIFT = (0, 7)
     def __init__(self, backend:BackendCharacter):
         self.backend = backend
 
@@ -187,6 +187,8 @@ class Character:
 
         else:
             STAY_ANIMATION_SPEED = 8  # frames per second
+            self.sprite.x = self.backend.x * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[0]
+            self.sprite.y = self.backend.y * TILE_SIZE + TILE_SIZE // 2 + self.SHIFT[1]
             anime_frame = int((time.time() * STAY_ANIMATION_SPEED) % ANIMATION_LENGTH)
             tex_i = STAY_TEXTURE_INDEX.get(self.backend.direction, S) * ANIMATION_LENGTH + anime_frame
 

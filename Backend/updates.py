@@ -2,7 +2,7 @@
 
 
 from Backend.tile_type import TILE_TYPE
-
+from Backend.stats import WinRule
 
 class Update:
     def __init__(self,
@@ -10,8 +10,11 @@ class Update:
                  tile_type=None,
                  activated=None,
                  opened=None,
+
                  stars=None,
-                 completed=None):
+                 completed=None,
+                 new_tile_type=None,
+                 delay=0.0):
         self.x = x
         self.y = y
         self.tile_type: TILE_TYPE = tile_type
@@ -20,6 +23,9 @@ class Update:
 
         self.stars = stars # no need to save
         self.completed = completed # no need to save
+        self.new_tile_type: TILE_TYPE = new_tile_type # No need to save
+        self.delay = delay # no need to save
+
         self.dialogue_message = None # no need to save no need to print
         self.content = None # no need to save no need to print
 
@@ -28,38 +34,15 @@ class Update:
             (f"""x: {self.x} """ if self.x is not None else "") +
             (f"""y: {self.y} """ if self.y is not None else "") +
             (f"""tile_type: {self.tile_type} """ if self.tile_type is not None else "") +
+            (f"""new_tile_type: {self.new_tile_type} """ if self.new_tile_type is not None else "") +
             (f"""activated: {self.activated} """ if self.activated is not None else "") +
             (f"""opened: {self.opened} """ if self.opened is not None else "") +
             (f"""stars: {self.stars} """ if self.stars is not None else "") +
             (f"""completed: {self.completed} """ if self.completed is not None else "") +
+            (f"""delay: {self.delay} """ if self.delay > 0.0 else "") +
             (f"""content: {self.content} """ if self.content is not None else "")
         )
 
-    @staticmethod
-    def _met(source, target):
-        """Check if all non-None attributes of source match those of target."""
-        if (target is None):
-            return True
-        return source == target
-
-    def met_condition(self, target:"Update"):
-        if not isinstance(target, Update):
-            return False
-        if not self._met(self.x, target.x):
-            return False
-        if not self._met(self.y, target.y):
-            return False
-        if not self._met(self.tile_type, target.tile_type):
-            return False
-        if not self._met(self.activated, target.activated):
-            return False
-        if not self._met(self.opened, target.opened):
-            return False
-        if not self._met(self.stars, target.stars):
-            return False
-        if not self._met(self.completed, target.completed):
-            return False
-        return True
 
     def to_json(self):
         data = {}

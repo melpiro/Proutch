@@ -10,6 +10,8 @@ class Statistics:
         self.total_actions = 0
         self.total_bumps = 0
         self.total_failed_interactions = 0
+        self.total_dig = 0
+        self.total_failed_dig = 0
 
     def __repr__(self):
         return (
@@ -40,12 +42,14 @@ def NE(target, source):
 
 
 
-class StarRule:
+class WinRule:
     def __init__(self,
                  level_completed=None,
                  max_actions=None,
                  max_bumps=None,
                  max_failed_interactions=None,
+                 max_dig=None,
+                 max_failed_dig=None,
                  tile_status=None,
                  label=None):
 
@@ -53,6 +57,8 @@ class StarRule:
         self.max_actions = max_actions
         self.max_bumps = max_bumps
         self.max_failed_interactions = max_failed_interactions
+        self.max_dig = max_dig
+        self.max_failed_dig = max_failed_dig
         self.tile_status:list[TileStatus] = tile_status
         self.label = label
 
@@ -81,6 +87,10 @@ class StarRule:
             return False
         if not self._check(stats.total_failed_interactions, LE, self.max_failed_interactions):
             return False
+        if not self._check(stats.total_dig, LE, self.max_dig):
+            return False
+        if not self._check(stats.total_failed_dig, LE, self.max_failed_dig):
+            return False
         if not self._check_tile_status(map):
             return False
         return True
@@ -90,6 +100,8 @@ class StarRule:
             (f"""completed: {self.completed} """ if self.completed is not None else "") +
             (f"""max_actions: {self.max_actions} """ if self.max_actions is not None else "") +
             (f"""max_bumps: {self.max_bumps} """ if self.max_bumps is not None else "") +
+            (f"""max_dig: {self.max_dig} """ if self.max_dig is not None else "") +
+            (f"""max_failed_dig: {self.max_failed_dig} """ if self.max_failed_dig is not None else "") +
             (f"""max_failed_interactions: {self.max_failed_interactions} """ if self.max_failed_interactions is not None else "")
         )
 
@@ -101,6 +113,10 @@ class StarRule:
             data["max_actions"] = self.max_actions
         if self.max_bumps is not None:
             data["max_bumps"] = self.max_bumps
+        if self.max_dig is not None:
+            data["max_dig"] = self.max_dig
+        if self.max_failed_dig is not None:
+            data["max_failed_dig"] = self.max_failed_dig
         if self.max_failed_interactions is not None:
             data["max_failed_interactions"] = self.max_failed_interactions
         if self.tile_status is not None:
@@ -111,13 +127,17 @@ class StarRule:
 
     @staticmethod
     def from_json(json_object):
-        instance = StarRule()
+        instance = WinRule()
         if "completed" in json_object:
             instance.completed = json_object["completed"]
         if "max_actions" in json_object:
             instance.max_actions = json_object["max_actions"]
         if "max_bumps" in json_object:
             instance.max_bumps = json_object["max_bumps"]
+        if "max_dig" in json_object:
+            instance.max_dig = json_object["max_dig"]
+        if "max_failed_dig" in json_object:
+            instance.max_failed_dig = json_object["max_failed_dig"]
         if "max_failed_interactions" in json_object:
             instance.max_failed_interactions = json_object["max_failed_interactions"]
         if "tile_status" in json_object:
@@ -128,32 +148,51 @@ class StarRule:
 
 
 class TileStatus:
-    def __init__(self, x:int, y:int, tile_type:int, opened:bool=None):
+    def __init__(self, x:int, y:int, tile_type:int=None, opened:bool=None, walked:bool=None):
         self.x = x
         self.y = y
         self.tile_type:TILE_TYPE = tile_type
         self.opened = opened
+        self.walked = walked
 
     def _check(self, map):
-        type = self.tile_type
+        type = TILE_TYPE.NONE if self.tile_type is None else self.tile_type
         layer = type.get_layer()
         tile = map.get_tile(layer, self.x, self.y)
-        if tile is None or tile.type != self.tile_type:
-            return False
 
+        if tile is None:
+            return False
+        if self.tile_type is not None and tile.type != self.tile_type:
+            return False
         if self.opened is not None and tile.opened != self.opened:
             return False
+        if self.walked is not None and tile.walked != self.walked:
+            return False
         return True
+
+    def __repr__(self):
+        return (
+            f"""x: {self.x} """ +
+            f"""y: {self.y} """ +
+            (f"""tile_type: {self.tile_type} """ if self.tile_type is not None else "") +
+            (f"""opened: {self.opened} """ if self.opened is not None else "") +
+            (f"""walked: {self.walked} """ if self.walked is not None else "")
+        )
 
     @staticmethod
     def from_json(json_object):
         """load tile status data from json_object."""
-        return TileStatus(
+        status = TileStatus(
             x=json_object["x"],
             y=json_object["y"],
-            tile_type=TILE_TYPE(json_object["tile_type"]),
-            opened=json_object.get("opened", None)
         )
+        if "tile_type" in json_object:
+            status.tile_type = TILE_TYPE(json_object["tile_type"])
+        if "opened" in json_object:
+            status.opened = json_object["opened"]
+        if "walked" in json_object:
+            status.walked = json_object["walked"]
+        return status
 
     def to_json(self):
         """save tile status data to json_object."""
@@ -164,6 +203,8 @@ class TileStatus:
         }
         if self.opened is not None:
             data["opened"] = self.opened
+        if self.walked is not None:
+            data["walked"] = self.walked
         return data
 
 

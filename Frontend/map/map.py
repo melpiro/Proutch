@@ -1,5 +1,6 @@
 
 from math import ceil, floor
+import time
 
 import pyglet
 from pyglet.gl import (
@@ -522,6 +523,8 @@ class Map:
         self.dialogue_box = None
         self.show_colider(False)
 
+        self.update_stack = []
+
     def init(self, view, dialogue_box):
         self.dialogue_box = dialogue_box
         self.update_fullscreen_zoom(view)
@@ -553,6 +556,11 @@ class Map:
                 if tile is not None:
                     tile.animate(update, self.moves_per_second)
 
+            if (update.new_tile_type is not None and update.tile_type != update.new_tile_type):
+                if update.delay / self.moves_per_second > 1.0 / 60.0: # if there is more than one frame
+                    self.update_stack.append((update, time.time() + update.delay / self.moves_per_second))
+                else:
+                    self.add_tile(update.new_tile_type, update.x, update.y)
 
 
 
@@ -620,6 +628,17 @@ class Map:
         self.moves_per_second = moves_per_second
 
     def update(self, dt):
+        # consume updates from the stack if their delay has passed
+        current_time = time.time()
+        i = 0
+        while i < len(self.update_stack):
+            update, execute_time = self.update_stack[i]
+            if current_time >= execute_time:
+                self.add_tile(update.new_tile_type, update.x, update.y)
+                self.update_stack.pop(i)
+            else:
+                i += 1
+
         for group in self.layer_groups.values():
             for layer in group.values():
                 layer.update(dt)

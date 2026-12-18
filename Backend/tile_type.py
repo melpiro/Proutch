@@ -2,6 +2,7 @@
 
 from enum import IntEnum, auto
 class TILE_TYPE(IntEnum):
+    NONE = -1
     COLIDER = 0
     GRASS = 1
     DIRT = 2
@@ -14,6 +15,8 @@ class TILE_TYPE(IntEnum):
 
 
     def to_string(tile_type):
+        if tile_type == TILE_TYPE.NONE:
+            return "None"
         if tile_type == TILE_TYPE.COLIDER:
             return "Collider"
         if tile_type == TILE_TYPE.GRASS:
@@ -35,6 +38,8 @@ class TILE_TYPE(IntEnum):
         raise ValueError(f"Unknown tile type: {tile_type}")
 
     def get_layer(tile_type):
+        if tile_type == TILE_TYPE.NONE:
+            return "Floor"
         if tile_type == TILE_TYPE.COLIDER:
             return "Obstacles"
         if tile_type == TILE_TYPE.GRASS:

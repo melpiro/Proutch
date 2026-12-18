@@ -11,7 +11,7 @@ from Frontend.utils import make_gl_nearest
 from pyglet.gl import glGetError
 import time
 
-from Backend.stats import StarRule, Statistics
+from Backend.stats import WinRule, Statistics
 
 def ease_out_bounce(t: float) -> float:
     n, d = 7.5625, 2.75
@@ -206,7 +206,7 @@ class StarsScreen:
 
 
 
-    def open(self, stars:list[StarRule], game_end_data:Update, statistics:Statistics):
+    def open(self, stars:list[WinRule], game_end_data:Update, statistics:Statistics):
         self.is_open = True
         self.opened_time = time.time()
 

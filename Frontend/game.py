@@ -210,8 +210,6 @@ class Game:
     def action_character(self, action_type, i=0):
         self.characters.characters[i].action(action_type)
 
-
-
     def on_mouse_scroll(self, x, y, scroll_x, scroll_y):
         if scroll_y == 0:
             return

@@ -161,6 +161,8 @@ class Bot:
 
     @loaded_successfully
     def run(self, moves_per_second=2):
+        if moves_per_second <= 0:
+            moves_per_second = 0.1
         self.pool.run(moves_per_second)
         interface.run_game(moves_per_second)
         self.pool.stop()
