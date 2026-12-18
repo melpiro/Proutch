@@ -2,7 +2,7 @@
 from Backend.item import Item
 from Backend.stats import Statistics
 from Backend.updates import Update
-from Backend.tile_type import TILE_TYPE
+from Backend.tile_type import PLANT_TYPE, TILE_TYPE
 
 
 
@@ -24,8 +24,10 @@ class ActivationCondition():
         }
 
 class Tile:
-    def __init__(self, type:TILE_TYPE, x:int, y:int):
+    def __init__(self, type:TILE_TYPE, x:int, y:int, plant_type=None, growth_stage=None):
         self.type = type
+        self.plant_type = PLANT_TYPE(plant_type) if plant_type else None
+        self.growth_stage = growth_stage
         self.x = x
         self.y = y
         self.activation_condition = None
@@ -50,6 +52,10 @@ class Tile:
             x=json_object["x"],
             y=json_object["y"]
         )
+        if "plant_type" in json_object:
+            tile.plant_type = PLANT_TYPE(json_object["plant_type"])
+        if "growth_stage" in json_object:
+            tile.growth_stage = json_object["growth_stage"]
         if "activation_condition" in json_object:
             tile.activation_condition = ActivationCondition.from_json(json_object["activation_condition"])
         if "active" in json_object:
@@ -69,6 +75,10 @@ class Tile:
             "y": int(self.y),
             "type": int(self.type),
         }
+        if self.plant_type:
+            data["plant_type"] = int(self.plant_type)
+        if self.growth_stage is not None:
+            data["growth_stage"] = self.growth_stage
         if self.activation_condition:
             data["activation_condition"] = self.activation_condition.to_json()
         if self.active:
@@ -133,8 +143,8 @@ class Layer:
     def __init__(self):
         self.tiles: dict[tuple[int, int], Tile] = {}
 
-    def add(self, x, y, type):
-        self.tiles[(x, y)] = Tile(type, x, y)
+    def add(self, x, y, type, additional_data=None):
+        self.tiles[(x, y)] = Tile(type, x, y, **additional_data)
 
     def remove(self, x, y):
         self.tiles.pop((x, y), None)
@@ -164,9 +174,9 @@ class Map:
             "Obstacles": Layer()
         }
 
-    def add_tile(self, type:TILE_TYPE, x, y):
+    def add_tile(self, type:TILE_TYPE, x, y, additional_data):
         layer_name = type.get_layer()
-        self.layers[layer_name].add(x, y, type)
+        self.layers[layer_name].add(x, y, type, additional_data)
 
     def get_tile(self, layer_name, x, y) -> Tile:
         if layer_name in self.layers:

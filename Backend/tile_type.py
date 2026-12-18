@@ -12,6 +12,8 @@ class TILE_TYPE(IntEnum):
     CHEST = 5
     HOUSE = 6
     FARMLAND = 8
+    PLANT = 9
+    PLANT_WATERED = 10
 
 
     def to_string(tile_type):
@@ -35,6 +37,10 @@ class TILE_TYPE(IntEnum):
             return "House"
         if tile_type == TILE_TYPE.FARMLAND:
             return "Farmland"
+        if tile_type == TILE_TYPE.PLANT:
+            return "Plant"
+        if tile_type == TILE_TYPE.PLANT_WATERED:
+            return "PlantWatered"
         raise ValueError(f"Unknown tile type: {tile_type}")
 
     def get_layer(tile_type):
@@ -58,6 +64,10 @@ class TILE_TYPE(IntEnum):
             return "Obstacles"
         if tile_type == TILE_TYPE.HOUSE:
             return "Obstacles"
+        if tile_type == TILE_TYPE.PLANT:
+            return "Floor"
+        if tile_type == TILE_TYPE.PLANT_WATERED:
+            return "Floor"
         raise ValueError(f"Unknown tile type: {tile_type}")
 
     def is_openable(tile_type):
@@ -66,3 +76,21 @@ class TILE_TYPE(IntEnum):
         if tile_type == TILE_TYPE.CHEST:
             return True
         return False
+
+
+class PLANT_TYPE(IntEnum):
+    NONE = 0
+    MAIZE = 1
+    CARROT = 2
+    CABBAGE = 3
+    BEETROOT = 4
+    BAY = 5
+    SALAD = 6
+    WHEAT = 7
+    PUMPKIN = 8
+    TURNIP = 9
+    STARFRUIT = 10
+    ZUCCHINI = 11
+    SUNFLOWER = 12
+    WATERMELON = 13
+    PINEAPPLE = 14

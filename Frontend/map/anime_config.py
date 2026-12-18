@@ -46,7 +46,6 @@ class AnimeConfig:
 
         atlas_x = self.atlas_from[0] + dir_x * curr_x
         atlas_y = self.atlas_from[1] + dir_y * curr_y
-
         return atlas_x, atlas_y
 
     def start(self, moves_per_second: float = 1.0):
@@ -68,14 +67,14 @@ class AnimeConfig:
         """Check if the animation is currently running."""
         return self.running
 
-MAIL_BOX_ACTIVATION = AnimeConfig(atlas_from=(0, 1), atlas_to=(3, 1), fps=2)
-MAIL_BOX_ACTIVATED = AnimeConfig(atlas_from=(0, 2), atlas_to=(1, 2), loop=True)
+MAIL_BOX_ACTIVATION = AnimeConfig(atlas_from=(0, 5), atlas_to=(3, 5), fps=2)
+MAIL_BOX_ACTIVATED = AnimeConfig(atlas_from=(0, 4), atlas_to=(1, 4), loop=True)
 MAIL_BOX_DEACTIVATION = AnimeConfig(atlas_from=(0, 3), atlas_to=(4, 3), fps=2)
-MAIL_BOX_OPENING = AnimeConfig(atlas_from=(0, 4), atlas_to=(4, 4))
-MAIL_BOX_CLOSING = AnimeConfig(atlas_from=(0, 6), atlas_to=(2, 6))
+MAIL_BOX_OPENING = AnimeConfig(atlas_from=(0, 2), atlas_to=(4, 2))
+MAIL_BOX_CLOSING = AnimeConfig(atlas_from=(0, 0), atlas_to=(2, 0))
 
-CHEST_OPENING = AnimeConfig(atlas_from=(0, 0), atlas_to=(4, 0))
-CHEST_CLOSING = AnimeConfig(atlas_from=(4, 0), atlas_to=(0, 0))
+CHEST_OPENING = AnimeConfig(atlas_from=(0, 1), atlas_to=(4, 1))
+CHEST_CLOSING = AnimeConfig(atlas_from=(4, 1), atlas_to=(0, 1))
 
 
 ACTIVATION = {

@@ -178,7 +178,8 @@ class Game:
                     self.add_character(tile_x, tile_y, direction=S)
                 elif inv.mode == INV_MODE.TILE:
                     tile_x, tile_y = self.map.px_to_tile(world_x, world_y, inv.tile_type)
-                    self.add_tile(tile_x, tile_y, inv.tile_type)
+                    additional_data = self.inventory.get_additional_data()
+                    self.add_tile(tile_x, tile_y, inv.tile_type, additional_data)
             else:
                 if self.inventory.get_mode().tile_type == TILE_TYPE.COLIDER:
                     self.map.show_colider(True)
@@ -194,8 +195,8 @@ class Game:
         real_x, real_y = self.view.screen_to_world(x, y)
         self.dialogue_box.mouse_moved(real_x, real_y)
 
-    def add_tile(self, tile_x, tile_y, tile_type):
-        self.map.backend.add_tile(tile_type, tile_x, tile_y)
+    def add_tile(self, tile_x, tile_y, tile_type, additional_data):
+        self.map.backend.add_tile(tile_type, tile_x, tile_y, additional_data)
         self.map.add_tile(tile_type, tile_x, tile_y)
 
     def remove_tile(self, tile_x, tile_y, group):

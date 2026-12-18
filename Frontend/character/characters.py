@@ -8,7 +8,7 @@ from Backend import item
 from Backend.character import Character as BackendCharacter
 from Backend.directions import N, E, S, W
 from Frontend.character.config import *
-from Frontend.map.config import TILE_SIZE
+from Frontend.map.tile_size import TILE_SIZE
 from Frontend.utils.utils import make_gl_nearest
 import time
 from enum import IntEnum, auto

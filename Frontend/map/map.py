@@ -18,39 +18,28 @@ from Backend.map import Layer as LayerBackend
 from Backend.map import Tile as BackendTile
 from Backend.tile_type import TILE_TYPE
 from Backend.updates import Update as BackendUpdate
-from Frontend.map.config import COMBINED_LAYERS, MASKS, SPECIAL_TILE_CONFIG, TILE_SIZE, INTERACT_LAYERS, SPECIAL_MASKS
+from Frontend.map.tile_size import TILE_SIZE
+from Frontend.map.config import COMBINED_LAYERS, MASKS, TILE_ATLAS, INTERACT_LAYERS, SPECIAL_MASKS
+from Frontend.map.plant_atlas import get_plant_atlas
 from Frontend.utils.vertex_array import VertexArray, Vertex
+from Frontend.map.atlas import Atlas
 import numpy as np
 import Frontend.map.anime_config as Anime
 
 
 class Tile:
-    def __init__(self, i, backend:BackendTile):
+    def __init__(self, i, layer_type: TILE_TYPE, backend:BackendTile, texture_width, texture_height):
         self.i = i
+        self.layer_type = layer_type
         self.backend = backend
-        self.config = SPECIAL_TILE_CONFIG.get(backend.type)
-
-        self.size_x, self.size_y = (TILE_SIZE, TILE_SIZE)
-        self.shift_x, self.shift_y = (0, 0)
-        if (self.config is not None):
-            self.size_x, self.size_y = self.config.size
-            self.shift_x, self.shift_y = self.config.shift
-        self.texture_width = 1
-        self.texture_height = 1
+        self.atlas = TILE_ATLAS.get(layer_type, Atlas()).copy()
+        self.texture_width = texture_width
+        self.texture_height = texture_height
 
         self.vertices = [Vertex() for _ in range(4)]
-        self._calculate_vertices()
 
         self.anime_config = None
         self.stay_anime_config = None
-
-    def _calculate_vertices(self, shift=(0, 0)):
-        tile_x = self.backend.x * TILE_SIZE + shift[0] + self.shift_x - (self.size_x - TILE_SIZE) // 2
-        tile_y = self.backend.y * TILE_SIZE + shift[1] + self.shift_y - (self.size_y - TILE_SIZE) // 2
-        self.vertices[0].position = (tile_x, tile_y)
-        self.vertices[1].position = (tile_x + self.size_x, tile_y)
-        self.vertices[2].position = (tile_x +  self.size_x, tile_y + self.size_y)
-        self.vertices[3].position = (tile_x, tile_y + self.size_y)
 
     def get_vertex_array(self):
         return [
@@ -62,22 +51,32 @@ class Tile:
             self.vertices[0],
         ]
 
-    def _init_uv(self, atlas_x, atlas_y, texture_width, texture_height):
+
+    def update_atlas(self, atlas: Atlas):
+        self.atlas.update(atlas)
+        self._init_uv()
+
+    def _init_uv(self):
         # UV coordinates, inset by half a texel
-        self.texture_width = texture_width
-        self.texture_height = texture_height
+        a = self.atlas
+        u0 = (a.x * a.gap_x) / self.texture_width
+        u1 = (a.x * a.gap_x + a.size_x) / self.texture_width
 
-        u0 = (atlas_x * self.size_x) / texture_width
-        u1 = ((atlas_x + 1) * self.size_x) / texture_width
-
-        v1 = 1.0 - (atlas_y * self.size_y) / texture_height
-        v0 = 1.0 - ((atlas_y + 1) * self.size_y) / texture_height
-
+        v0 = (a.y * a.gap_y) / self.texture_height
+        v1 = (a.y * a.gap_y + a.size_y) / self.texture_height
         # UVs
         self.vertices[0].uv = (u0, v0)
         self.vertices[1].uv = (u1, v0)
         self.vertices[2].uv = (u1, v1)
         self.vertices[3].uv = (u0, v1)
+
+        # position
+        x = self.backend.x * TILE_SIZE + a.shift_x
+        y = self.backend.y * TILE_SIZE + a.shift_y
+        self.vertices[0].position = (x, y)
+        self.vertices[1].position = (x + a.size_x, y)
+        self.vertices[2].position = (x + a.size_x, y + a.size_y)
+        self.vertices[3].position = (x, y + a.size_y)
 
     def animate(self, update:BackendUpdate, speed, on_end=None):
         if update.activated is not None:
@@ -113,7 +112,7 @@ class Tile:
         if self.anime_config is not None:
             if self.anime_config.is_running():
                 atlas_x, atlas_y = self.anime_config.get_step()
-                self._init_uv(atlas_x, atlas_y, self.texture_width, self.texture_height)
+                self.update_atlas(Atlas.none(atlas_x, atlas_y))
             else:
                 if self.anime_config.on_end:
                     self.anime_config.on_end()
@@ -122,7 +121,7 @@ class Tile:
         elif self.stay_anime_config is not None:
             if self.stay_anime_config.is_running():
                 atlas_x, atlas_y = self.stay_anime_config.get_step()
-                self._init_uv(atlas_x, atlas_y, self.texture_width, self.texture_height)
+                self.update_atlas(Atlas.none(atlas_x, atlas_y))
             else:
                 self.stay_anime_config = None
 
@@ -210,39 +209,47 @@ class Layer:
 
         return mask
 
-    def get_atlas(self, has_tile, tile: Tile=None):
-        mask = self.get_mask(has_tile)
-        positions = MASKS.get(self.tile_type, {}).get(mask, [(0, 0)])
+    def get_atlas(self, has_tile, tile: Tile=None) -> Atlas:
+        if self.fullscreen_mode:
+            return Atlas()
 
+        if self.tile_type == TILE_TYPE.PLANT:
+            return get_plant_atlas(tile.backend)
 
         if (isinstance(self.tile_type, str)):
-            return positions[0]
+            return Atlas.none()
+
+        mask = self.get_mask(has_tile)
+        MASK = MASKS.get(self.tile_type)
+        if (MASK is None):
+            return Atlas.none()
+        positions = MASK.get(mask, [(0, 0)])
 
         special_mask = SPECIAL_MASKS.get(self.tile_type)
         if (special_mask is None):
             # proba weightes are 80% the first one, remaining 20% are random
             if (len(positions) == 1):
-                return positions[0]
+                return Atlas.none(positions[0][0], positions[0][1])
 
             if (tile is None):
-                return positions[0]
+                return Atlas.none(positions[0][0], positions[0][1])
             if (tile.backend.type != self.tile_type):
-                return positions[0]
+                return Atlas.none(positions[0][0], positions[0][1])
 
             p = [0.6] + [0.4 / (len(positions) - 1)] * (len(positions) - 1)
             generator = np.random.default_rng(seed=hash(tile.backend.x*9.715+tile.backend.y*13.812+self.tile_type*100))
             random = generator.choice(positions, p=p)
-            return random
+            return Atlas.none(random[0], random[1])
 
         config = special_mask.get(mask)
         if (config is None):
-            return positions[0]
+            return Atlas.none(positions[0][0], positions[0][1])
 
         config_mask = self.get_mask(has_tile, exclude_type=self.tile_type)
 
         i = config.get(config_mask, 0)
 
-        return positions[i]
+        return Atlas.none(positions[i][0], positions[i][1])
 
     # --------------------------------------------------------
     # Vertex array management
@@ -285,7 +292,7 @@ class Layer:
 
     def _add_tile(self, x, y):
         i = len(self.vertex_array) // 6
-        tile = Tile(i, self.backend.tiles[(x, y)])
+        tile = Tile(i, self.tile_type, self.backend.tiles[(x, y)], self.texture.width, self.texture.height)
         self.tiles[(x, y)] = tile
         self.vertex_array.expand(6, tile.get_vertex_array())
 
@@ -321,8 +328,8 @@ class Layer:
                 tile = self.tiles.get((tile_x, tile_y))
                 if tile is not None:
                     has_tile = self._gen_has_tile(tile.backend.x, tile.backend.y)
-                    atlas_x, atlas_y = self.get_atlas(has_tile, tile)
-                    self._update_tile_atlas(tile_x, tile_y, atlas_x, atlas_y)
+                    atlas = self.get_atlas(has_tile, tile)
+                    tile.update_atlas(atlas)
 
     def recompute_all_atlas(self):
         if self.hidden:
@@ -330,15 +337,8 @@ class Layer:
 
         for (x, y), tile in self.tiles.items():
             has_tile = self._gen_has_tile(x, y)
-            atlas_x, atlas_y = self.get_atlas(has_tile, tile)
-            self._update_tile_atlas(x, y, atlas_x, atlas_y)
-
-    def _update_tile_atlas(self, x, y, atlas_x, atlas_y):
-        tile = self.tiles.get((x, y), None)
-        if tile is None:
-            raise ValueError(f"No tile at position ({x}, {y}) in layer '{self.tile_type}'.")
-
-        tile._init_uv(atlas_x, atlas_y, self.texture.width, self.texture.height)
+            atlas = self.get_atlas(has_tile, tile)
+            tile.update_atlas(atlas)
 
 
     def clear(self):
@@ -364,13 +364,13 @@ class Layer:
             for x in range(self.fullscreen_columns):
 
                 has_tile = self._gen_has_tile(x, y)
-                atlas_x, atlas_y = self.get_atlas(has_tile)
+                atlas = self.get_atlas(has_tile)
 
-                u0 = (atlas_x * TILE_SIZE) / self.texture.width
-                u1 = (atlas_x * TILE_SIZE + TILE_SIZE) / self.texture.width
+                u0 = (atlas.x * TILE_SIZE) / self.texture.width
+                u1 = (atlas.x * TILE_SIZE + TILE_SIZE) / self.texture.width
 
-                v0 = 1.0 - (atlas_y * TILE_SIZE) / self.texture.height
-                v1 = 1.0 - (atlas_y * TILE_SIZE + TILE_SIZE) / self.texture.height
+                v0 = 1.0 - (atlas.y * TILE_SIZE) / self.texture.height
+                v1 = 1.0 - (atlas.y * TILE_SIZE + TILE_SIZE) / self.texture.height
 
                 positions = [
                     (0, 0),
@@ -506,6 +506,7 @@ class Map:
                 TILE_TYPE.DIRT: Layer(TILE_TYPE.DIRT, self.backend.layers["Floor"], shift=(0, 3)),
                 TILE_TYPE.FARMLAND: Layer(TILE_TYPE.FARMLAND, self.backend.layers["Floor"], shift=(0, 3)),
                 TILE_TYPE.PATH: Layer(TILE_TYPE.PATH, self.backend.layers["Floor"], shift=(0, 3)),
+                TILE_TYPE.PLANT: Layer(TILE_TYPE.PLANT, self.backend.layers["Floor"], shift=(0, 6)),
             },
             "Obstacles":{
                 TILE_TYPE.COLIDER: Layer(TILE_TYPE.COLIDER, self.backend.layers["Obstacles"], shift=(0, 2)),

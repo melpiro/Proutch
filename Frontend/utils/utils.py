@@ -1,4 +1,4 @@
-from Frontend.map.config import TILE_SIZE
+from Frontend.map.tile_size import TILE_SIZE
 
 from pyglet.gl import (
     GL_NEAREST,
